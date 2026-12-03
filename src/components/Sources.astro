@@ -1,0 +1,16 @@
+---
+import type { Source } from "../content/catalog";
+import { withBase } from "../lib/paths";
+interface Props { sources: readonly Source[]; }
+const { sources } = Astro.props;
+---
+<section class="sources" id="fonti">
+  <h2>Fonti usate per questo calcolo</h2>
+  <ul>
+    {sources.map((source) => (
+      <li>
+        {source.href ? <a href={withBase(source.href)}>{source.label}</a> : source.label}
+      </li>
+    ))}
+  </ul>
+</section>

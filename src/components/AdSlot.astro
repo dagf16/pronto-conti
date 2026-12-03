@@ -1,0 +1,16 @@
+---
+import { ADS_ENABLED } from "../../site.config";
+interface Props { name: string; }
+const { name } = Astro.props;
+/**
+ * Slot pubblicitario dichiarato. Con ADS_ENABLED spento non stampa nulla
+ * e non carica script di terzi. Se il flag verrà acceso, lo spazio resta
+ * etichettato e non deve chiamare reti esterne prima di un consenso specifico.
+ */
+---
+{ADS_ENABLED ? (
+  <aside class="disclaimer" data-ad-slot={name} data-requires-consent="true" aria-label="Pubblicità">
+    <p class="eyebrow">Pubblicità</p>
+    <p>Spazio riservato. Nessuno script esterno viene caricato senza un consenso specifico alla pubblicità.</p>
+  </aside>
+) : null}

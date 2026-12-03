@@ -1,0 +1,37 @@
+---
+import { ADS_ENABLED, SITE_NAME } from "../../site.config";
+import { CATEGORIES, CALCULATORS } from "../content/catalog";
+import { withBase } from "../lib/paths";
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <h2>{SITE_NAME}</h2>
+      <p>
+        Calcolatori pratici, indipendenti, fatti per essere letti con calma. I numeri restano sul tuo dispositivo.
+        {ADS_ENABLED ? " Gli spazi pubblicitari, se presenti, sono dichiarati." : " Nessuna pubblicità è attiva."}
+      </p>
+      <p>Le stime non sono una consulenza fiscale, legale o finanziaria.</p>
+    </div>
+    {
+      CATEGORIES.map((category) => (
+        <div>
+          <h2>{category.title}</h2>
+          <ul>
+            {CALCULATORS.filter((item) => item.category === category.id).map((item) => (
+              <li>
+                <a href={withBase(item.href)}>{item.title}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.2rem;">
+    <a href={withBase("/chi-siamo/")}>Chi siamo</a>
+    <a href={withBase("/privacy-policy/")}>Privacy</a>
+    <a href={withBase("/cookie-policy/")}>Cookie</a>
+  </div>
+</footer>

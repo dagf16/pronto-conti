@@ -1,0 +1,114 @@
+---
+import CalculatorShell from "../components/CalculatorShell.astro";
+import { calculatorBySlug } from "../content/catalog";
+import { formatEuro, formatNumber, formatPercent } from "../lib/format";
+import { INTERESSE_ESEMPIO, calcolaInteresse, graficoCrescita } from "../lib/interesse";
+
+const meta = calculatorBySlug("interesse-composto");
+const esito = calcolaInteresse(INTERESSE_ESEMPIO);
+if (!esito.ok) throw new Error(esito.errore);
+const v = esito.valore;
+const svg = graficoCrescita(v.anni.map((anno) => anno.valore));
+---
+
+<CalculatorShell meta={meta}>
+  <form slot="form" class="card" id="calc-interesse">
+    <h2>Il capitale</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="capitale">Capitale iniziale</label>
+        <input id="capitale" name="capitale" inputmode="decimal" autocomplete="off" value={formatNumber(INTERESSE_ESEMPIO.capitale, 0)} />
+      </div>
+      <div class="field">
+        <label for="versamento">Versamento</label>
+        <input id="versamento" name="versamento" inputmode="decimal" autocomplete="off" value={formatNumber(INTERESSE_ESEMPIO.versamento, 0)} />
+      </div>
+      <div class="field">
+        <label for="frequenza">Ogni quanto versi</label>
+        <select id="frequenza" name="frequenza">
+          <option value="nessuno">Non verso altro</option>
+          <option value="mensile" selected>Ogni mese</option>
+          <option value="annuale">Una volta all'anno</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rendimento">Rendimento annuo</label>
+        <input id="rendimento" name="rendimento" inputmode="decimal" autocomplete="off" value={formatNumber(INTERESSE_ESEMPIO.rendimento, 1)} />
+        <p class="hint">Tasso nominale. Con capitalizzazione mensile il tasso del mese è questo numero diviso 12.</p>
+      </div>
+      <div class="field">
+        <label for="anni">Durata in anni</label>
+        <input id="anni" name="anni" inputmode="numeric" autocomplete="off" value={String(INTERESSE_ESEMPIO.anni)} />
+      </div>
+      <div class="field">
+        <label for="capitalizzazione">Capitalizzazione</label>
+        <select id="capitalizzazione" name="capitalizzazione">
+          <option value="mensile" selected>Mensile</option>
+          <option value="trimestrale">Trimestrale</option>
+          <option value="semestrale">Semestrale</option>
+          <option value="annuale">Annuale</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="imposta">Stima fiscale sul guadagno</label>
+        <select id="imposta" name="imposta">
+          <option value="nessuna">Nessuna</option>
+          <option value="capitali" selected>26%, redditi di capitale</option>
+          <option value="titoli">12,5%, titoli di Stato e simili</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Aggiorna il calcolo</button>
+    </div>
+  </form>
+
+  <section slot="result" class="result">
+    <h2>La crescita</h2>
+    <p id="calc-error" class="error" hidden></p>
+    <p id="live-status" class="sr-only"></p>
+    <div class="result-hero">
+      <p>Valore lordo a fine periodo</p>
+      <strong id="out-finale">{formatEuro(v.valoreFinale)}</strong>
+    </div>
+    <dl class="rows">
+      <div><dt>Valore dopo la stima fiscale</dt><dd id="out-netto">{formatEuro(v.valoreNetto)}</dd></div>
+      <div><dt>Capitale versato</dt><dd id="out-versato">{formatEuro(v.versato)}</dd></div>
+      <div><dt>Interessi lordi</dt><dd id="out-interessi">{formatEuro(v.interessiLordi)}</dd></div>
+      <div><dt>Imposta stimata</dt><dd id="out-imposta">{formatEuro(v.imposta)}</dd></div>
+      <div><dt>Aliquota della stima</dt><dd id="out-aliquota">{formatPercent(v.aliquotaImposta * 100, 1)}</dd></div>
+    </dl>
+    <div id="grafico" set:html={svg} />
+    <div class="table-wrap">
+      <table id="crescita">
+        <caption class="sr-only">Crescita anno per anno, prima dell'imposta</caption>
+        <thead>
+          <tr><th>Anno</th><th>Versamenti</th><th>Interessi</th><th>Versato cumulato</th><th>Valore</th></tr>
+        </thead>
+        <tbody>
+          {v.anni.map((anno) => (
+            <tr>
+              <td>{anno.anno}</td>
+              <td>{formatEuro(anno.versamenti)}</td>
+              <td>{formatEuro(anno.interessi)}</td>
+              <td>{formatEuro(anno.versatoCumulato)}</td>
+              <td>{formatEuro(anno.valore)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div slot="spiegazione">
+    <p>L'interesse composto aggiunge gli interessi al capitale, e dal periodo dopo anche quegli interessi rendono. Il tasso del periodo è il rendimento annuo diviso per il numero di capitalizzazioni: dodici se è mensile, quattro se è trimestrale, due se è semestrale, una se è annuale. È un tasso nominale, il modo più diretto di leggere «il 5% all'anno, accreditato ogni mese».</p>
+    <p>Il versamento entra a fine periodo, dopo il calcolo degli interessi. Non rende nel periodo in cui lo versi. Se versi una volta all'anno e la capitalizzazione è annuale, il versamento di dicembre arriva dopo gli interessi di quell'anno. Mille euro versati a fine anno, al 10%, restano 1.000 il primo anno e diventano 2.100 il secondo: 100 € di interessi sui primi mille, più altri mille versati.</p>
+    <p>Senza versamenti, 1.000 € al 10% con capitalizzazione annuale sono 1.100 dopo un anno e 1.210 dopo due. Con rendimento zero, i versamenti si sommano e basta: 100 € al mese per due anni fanno 2.400 €.</p>
+    <p>L'imposta è una stima sul guadagno finale, non un prelievo anno per anno. Il 26% è l'aliquota ordinaria di molti redditi di capitale. Il 12,5% è quella tipica dei titoli di Stato e di alcune obbligazioni equiparate. Su un guadagno di 100 € sono 26 € oppure 12,50 €. Il grafico e la tabella restano lordi, così si vede la crescita prima del fisco.</p>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { initInteresse } from "../scripts/interesse";
+  initInteresse();
+</script>

@@ -1,0 +1,57 @@
+---
+import { CATEGORIES, CALCULATORS } from "../content/catalog";
+import { SITE_NAME } from "../../site.config";
+import { withBase } from "../lib/paths";
+
+function etichettaMenu(title: string): string {
+  const cleaned = title.replace(/^Calcolo e scorporo /, "").replace(/^Calcolo /, "").replace(/ 2026/, "");
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href={withBase("/")}>
+      <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="16" fill="#9a3f14"></rect>
+        <rect x="14" y="13" width="36" height="38" rx="7" fill="#fffaf3"></rect>
+        <path d="M22 26h20M22 33h14M22 40h9" stroke="#9a3f14" stroke-width="3.2" stroke-linecap="round"></path>
+      </svg>
+      <span class="brand-name">{SITE_NAME}</span>
+    </a>
+    <div class="header-actions">
+      <details class="nav-calc">
+        <summary>Calcolatori</summary>
+        <div class="nav-panel">
+          {
+            CATEGORIES.map((category) => (
+              <div class="nav-group">
+                <p>{category.title}</p>
+                {CALCULATORS.filter((item) => item.category === category.id).map((item) => (
+                  <a href={withBase(item.href)}>{etichettaMenu(item.title)}</a>
+                ))}
+              </div>
+            ))
+          }
+          <div class="nav-group">
+            <p>Il sito</p>
+            <a href={withBase("/chi-siamo/")}>Chi siamo</a>
+            <a href={withBase("/privacy-policy/")}>Privacy</a>
+            <a href={withBase("/cookie-policy/")}>Cookie</a>
+          </div>
+        </div>
+      </details>
+      <a class="btn header-chi" href={withBase("/chi-siamo/")}>Chi siamo</a>
+      <button id="theme-toggle" class="icon-btn" type="button" aria-pressed="false">
+        <span id="theme-label" class="sr-only">Attiva il tema scuro</span>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M21 14.5A8.5 8.5 0 0 1 9.5 3 7 7 0 1 0 21 14.5z"></path>
+        </svg>
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+          <path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,46 @@
+---
+import Base from "../layouts/Base.astro";
+import Disclaimer from "./Disclaimer.astro";
+import FaqList from "./FaqList.astro";
+import Sources from "./Sources.astro";
+import AdSlot from "./AdSlot.astro";
+import { categoryOf, type CalculatorMeta } from "../content/catalog";
+import { withBase } from "../lib/paths";
+import { calculatorJsonLd } from "../lib/seo";
+
+interface Props { meta: CalculatorMeta; }
+const { meta } = Astro.props;
+const category = categoryOf(meta.category);
+const jsonLd = calculatorJsonLd({
+  title: meta.title,
+  description: meta.description,
+  path: meta.href,
+  faqs: meta.faqs,
+});
+---
+<Base title={meta.seoTitle} description={meta.description} path={meta.href} jsonLd={jsonLd}>
+  <article class="wrap page">
+    <nav class="crumbs" aria-label="Percorso">
+      <a href={withBase("/")}>Home</a>
+      <span aria-hidden="true">/</span>
+      <span>{meta.title}</span>
+    </nav>
+    <header class="page-head">
+      <p class="eyebrow">{category.title}</p>
+      <h1>{meta.title}</h1>
+      <p class="lead">{meta.short}</p>
+    </header>
+    <Disclaimer />
+    <div class="calc-grid">
+      <slot name="form" />
+      <slot name="result" />
+    </div>
+    <AdSlot name={meta.slug} />
+    <section class="prose" id="come-funziona">
+      <h2>Come funziona il calcolo nel 2026</h2>
+      <slot name="spiegazione" />
+    </section>
+    <FaqList faqs={meta.faqs} />
+    <Sources sources={meta.sources} />
+  </article>
+</Base>

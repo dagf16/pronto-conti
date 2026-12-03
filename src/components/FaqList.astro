@@ -1,0 +1,14 @@
+---
+import type { Faq } from "../content/catalog";
+interface Props { faqs: readonly Faq[]; }
+const { faqs } = Astro.props;
+---
+<section class="faq" id="domande">
+  <h2>Domande frequenti</h2>
+  {faqs.map((faq) => (
+    <details>
+      <summary>{faq.q}</summary>
+      <p>{faq.a}</p>
+    </details>
+  ))}
+</section>

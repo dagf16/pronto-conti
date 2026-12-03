@@ -1,0 +1,135 @@
+---
+import CalculatorShell from "../components/CalculatorShell.astro";
+import { calculatorBySlug } from "../content/catalog";
+import {
+  ELETTRODOMESTICO_ESEMPIO,
+  PRESET_CARBURANTE,
+  PRESET_ELETTRODOMESTICI,
+  VIAGGIO_ESEMPIO,
+  calcolaElettrodomestico,
+  calcolaViaggio,
+} from "../lib/consumi";
+import { formatEuro, formatNumber } from "../lib/format";
+
+const meta = calculatorBySlug("consumi");
+const viaggio = calcolaViaggio(VIAGGIO_ESEMPIO);
+const casa = calcolaElettrodomestico(ELETTRODOMESTICO_ESEMPIO);
+if (!viaggio.ok || !casa.ok) throw new Error("Esempio consumi non calcolabile");
+---
+
+<CalculatorShell meta={meta}>
+  <div slot="form" class="card">
+    <h2>Cosa vuoi stimare</h2>
+    <div class="tabs" role="tablist" aria-label="Tipo di consumo">
+      <button type="button" role="tab" id="tab-viaggio" aria-controls="panel-viaggio" aria-selected="true">Viaggio in auto</button>
+      <button type="button" role="tab" id="tab-casa" aria-controls="panel-casa" aria-selected="false" tabindex="-1">Elettrodomestici</button>
+    </div>
+
+    <div id="panel-viaggio" role="tabpanel" aria-labelledby="tab-viaggio">
+      <form id="calc-viaggio">
+        <div class="presets" role="group" aria-label="Carburanti di esempio">
+          {Object.entries(PRESET_CARBURANTE).map(([id, preset], index) => (
+            <button type="button" data-fuel={id} aria-pressed={index === 0 ? "true" : "false"}>{preset.label}</button>
+          ))}
+        </div>
+        <p class="hint" id="fuel-hint">{PRESET_CARBURANTE.benzina.hint}</p>
+        <div class="fields">
+          <div class="field">
+            <label for="km">Chilometri</label>
+            <input id="km" name="km" inputmode="decimal" autocomplete="off" value={formatNumber(VIAGGIO_ESEMPIO.km, 0)} />
+          </div>
+          <div class="field">
+            <label for="consumo">Consumo ogni 100 km</label>
+            <input id="consumo" name="consumo" inputmode="decimal" autocomplete="off" value={formatNumber(VIAGGIO_ESEMPIO.consumo, 1)} />
+          </div>
+          <div class="field">
+            <label for="prezzo">Prezzo al litro o al kWh</label>
+            <input id="prezzo" name="prezzo" inputmode="decimal" autocomplete="off" value={formatNumber(VIAGGIO_ESEMPIO.prezzo, 2)} />
+          </div>
+          <div class="field">
+            <label for="extra">Pedaggi e altri extra</label>
+            <input id="extra" name="extra" inputmode="decimal" autocomplete="off" value="0" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Aggiorna il viaggio</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="panel-casa" role="tabpanel" aria-labelledby="tab-casa" hidden>
+      <form id="calc-casa">
+        <div class="presets" role="group" aria-label="Apparecchi di esempio">
+          {PRESET_ELETTRODOMESTICI.map((item) => (
+            <button type="button" data-watt={item.watt} data-ore={String(item.ore)}>{item.nome}</button>
+          ))}
+        </div>
+        <p class="hint">I watt e le ore sono valori medi, da correggere con la targhetta o con l'abitudine vera.</p>
+        <div class="fields">
+          <div class="field">
+            <label for="watt">Potenza in watt</label>
+            <input id="watt" name="watt" inputmode="decimal" autocomplete="off" value={formatNumber(ELETTRODOMESTICO_ESEMPIO.watt, 0)} />
+          </div>
+          <div class="field">
+            <label for="ore">Ore al giorno</label>
+            <input id="ore" name="ore" inputmode="decimal" autocomplete="off" value={formatNumber(ELETTRODOMESTICO_ESEMPIO.oreAlGiorno, 0)} />
+          </div>
+          <div class="field">
+            <label for="giorni">Giorni nel periodo</label>
+            <input id="giorni" name="giorni" inputmode="numeric" autocomplete="off" value={String(ELETTRODOMESTICO_ESEMPIO.giorni)} />
+          </div>
+          <div class="field">
+            <label for="prezzoKwh">Prezzo al kWh in bolletta</label>
+            <input id="prezzoKwh" name="prezzoKwh" inputmode="decimal" autocomplete="off" value={formatNumber(ELETTRODOMESTICO_ESEMPIO.prezzoKwh, 2)} />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Aggiorna l'apparecchio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div slot="result">
+    <section class="result" id="result-viaggio">
+      <h2>Costo del viaggio</h2>
+      <p id="viaggio-error" class="error" hidden></p>
+      <p id="live-status" class="sr-only"></p>
+      <span id="fuel-unita" class="sr-only">litri</span>
+      <div class="result-hero">
+        <p>Totale</p>
+        <strong id="out-viaggio">{formatEuro(viaggio.valore.totale)}</strong>
+      </div>
+      <dl class="rows">
+        <div><dt>Carburante o energia usati</dt><dd id="out-unita">{formatNumber(viaggio.valore.unita, 2)} litri</dd></div>
+        <div><dt>Costo di carburante o energia</dt><dd id="out-energia">{formatEuro(viaggio.valore.costoEnergia)}</dd></div>
+        <div><dt>Extra</dt><dd id="out-extra">{formatEuro(viaggio.valore.extra)}</dd></div>
+        <div><dt>Costo al chilometro</dt><dd id="out-km">{formatNumber(viaggio.valore.alKm, 3)} €</dd></div>
+      </dl>
+    </section>
+    <section class="result" id="result-casa" hidden>
+      <h2>Costo in bolletta</h2>
+      <p id="casa-error" class="error" hidden></p>
+      <div class="result-hero">
+        <p>Costo del periodo</p>
+        <strong id="out-costo-casa">{formatEuro(casa.valore.costo)}</strong>
+      </div>
+      <dl class="rows">
+        <div><dt>Consumo</dt><dd id="out-kwh">{formatNumber(casa.valore.kwh, 2)} kWh</dd></div>
+        <div><dt>Costo al giorno</dt><dd id="out-giorno">{formatNumber(casa.valore.costoGiorno, 2)} €</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <div slot="spiegazione">
+    <h3>Il viaggio</h3>
+    <p>Il costo del carburante è chilometri diviso 100, per il consumo, per il prezzo. 100 km a 5 litri ogni 100 km e 2 € al litro costano 10 €, cioè 0,10 € al km. I prezzi precompilati — benzina 1,85 €, diesel 1,75 €, GPL 0,75 €, elettricità 0,30 € al kWh — sono esempi da sostituire. Pedaggi e parcheggi stanno nel campo extra e non sono inventati al posto tuo.</p>
+    <h3>L'elettrodomestico</h3>
+    <p>I kilowattora sono la potenza in watt divisa per 1.000, moltiplicata per le ore al giorno e per i giorni. Un apparecchio da 1.000 W acceso 2 ore al giorno per 10 giorni consuma 20 kWh. A 0,50 € al kWh sono 10 €. Il frigorifero di esempio, 150 W per 8 ore al giorno tutto l'anno a 0,30 €, è un punto di partenza: il compressore non resta sempre acceso.</p>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { initConsumi } from "../scripts/consumi";
+  initConsumi();
+</script>

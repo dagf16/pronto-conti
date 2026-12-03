@@ -1,0 +1,111 @@
+---
+import CalculatorShell from "../components/CalculatorShell.astro";
+import { calculatorBySlug } from "../content/catalog";
+import { REGIONI_IRPEF } from "../lib/addizionali";
+import { formatEuro, formatNumber, formatPercent } from "../lib/format";
+import { STIPENDIO_ESEMPIO, calcolaStipendio } from "../lib/stipendio";
+
+const meta = calculatorBySlug("stipendio-netto");
+const esito = calcolaStipendio(STIPENDIO_ESEMPIO);
+if (!esito.ok) throw new Error(esito.errore);
+const v = esito.valore;
+const regioni = [...REGIONI_IRPEF].sort((a, b) => a.nome.localeCompare(b.nome, "it"));
+---
+
+<CalculatorShell meta={meta}>
+  <form slot="form" class="card" id="calc-stipendio">
+    <h2>I tuoi numeri</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="ral">Reddito annuo lordo (RAL)</label>
+        <input id="ral" name="ral" inputmode="decimal" autocomplete="off" value={formatNumber(STIPENDIO_ESEMPIO.ral, 0)} aria-describedby="ral-hint" />
+        <p class="hint" id="ral-hint">La retribuzione lorda di un anno, comprese tredicesima e quattordicesima se le percepisci.</p>
+      </div>
+      <div class="field">
+        <label for="mensilita">Numero di mensilità</label>
+        <select id="mensilita" name="mensilita">
+          <option value="12">12 mensilità</option>
+          <option value="13" selected>13 mensilità</option>
+          <option value="14">14 mensilità</option>
+        </select>
+        <p class="hint">Serve solo a dividere il netto. Le imposte si calcolano sull'anno.</p>
+      </div>
+      <div class="field">
+        <label for="aliquota">Aliquota INPS a tuo carico</label>
+        <select id="aliquota" name="aliquota">
+          <option value="ordinaria" selected>9,19% — aliquota ordinaria</option>
+          <option value="maggiorata">9,49% — con la maggiorazione di 0,30 punti</option>
+        </select>
+      </div>
+      <div class="check">
+        <input id="massimale" name="massimale" type="checkbox" checked />
+        <label for="massimale">Applica il massimale INPS di 122.295 €. Vale per chi ha contributi solo dal 1996, o ha scelto il sistema contributivo.</label>
+      </div>
+      <div class="field">
+        <label for="regione">Addizionale regionale</label>
+        <select id="regione" name="regione">
+          {regioni.map((regione) => <option value={regione.id} selected={regione.id === "lombardia"}>{regione.nome}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="comunale">Aliquota comunale</label>
+        <input id="comunale" name="comunale" inputmode="decimal" autocomplete="off" value={formatNumber(STIPENDIO_ESEMPIO.aliquotaComunale, 2)} aria-describedby="comunale-hint" />
+        <p class="hint" id="comunale-hint">Esempio 0,80%, il tetto ordinario di molti comuni. Metti l'aliquota del tuo.</p>
+      </div>
+      <div class="field">
+        <label for="soglia">Soglia di esenzione comunale</label>
+        <input id="soglia" name="soglia" inputmode="decimal" autocomplete="off" value="0" />
+        <p class="hint">Se il reddito non la supera, l'addizionale comunale è zero. Se la supera, l'aliquota si applica all'intero imponibile.</p>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Aggiorna il calcolo</button>
+    </div>
+  </form>
+
+  <section slot="result" class="result" aria-live="polite">
+    <h2>Quanto resta</h2>
+    <p id="calc-error" class="error" hidden></p>
+    <p id="live-status" class="sr-only"></p>
+    <div class="result-hero">
+      <p>Netto annuo stimato</p>
+      <strong id="out-netto">{formatEuro(v.nettoAnnuo)}</strong>
+    </div>
+    <dl class="rows">
+      <div><dt id="out-mensilita-label">Netto medio su 13 mensilità</dt><dd id="out-mensile">{formatEuro(v.nettoMensile)}</dd></div>
+      <div><dt>Lordo medio per mensilità</dt><dd id="out-lordo-mensile">{formatEuro(v.lordoMensile)}</dd></div>
+      <div><dt>Contributi INPS a tuo carico</dt><dd id="out-inps">{formatEuro(v.inpsTotale)}</dd></div>
+      <div><dt>Reddito imponibile</dt><dd id="out-reddito">{formatEuro(v.reddito)}</dd></div>
+      <div><dt>IRPEF lorda</dt><dd id="out-irpef-lorda">{formatEuro(v.irpefLorda)}</dd></div>
+      <div><dt>Detrazione da lavoro dipendente</dt><dd id="out-art13">{formatEuro(v.detrazioneArt13)}</dd></div>
+      <div><dt>Detrazione del cuneo usata</dt><dd id="out-cuneo-det">{formatEuro(v.detrazioneCuneo)}</dd></div>
+      <div><dt>IRPEF netta</dt><dd id="out-irpef">{formatEuro(v.irpefNetta)}</dd></div>
+      <div><dt>Addizionale regionale</dt><dd id="out-regionale">{formatEuro(v.addizionaleRegionale)}</dd></div>
+      <div><dt>Addizionale comunale</dt><dd id="out-comunale">{formatEuro(v.addizionaleComunale)}</dd></div>
+      <div><dt>Trattamento integrativo</dt><dd id="out-ti">{formatEuro(v.trattamentoIntegrativo)}</dd></div>
+      <div><dt>Somma del cuneo, non tassata</dt><dd id="out-somma">{formatEuro(v.sommaCuneo)}</dd></div>
+      <div><dt>Quota di RAL che non arriva in busta</dt><dd id="out-pressione">{formatPercent(v.pressione * 100, 1)}</dd></div>
+    </dl>
+    <p class="hint" id="out-regione-nota">{v.regioneNome}. {v.regioneNota}</p>
+    <p class="hint">Ipotesi: il reddito complessivo è solo questo reddito di lavoro, cioè la RAL meno i contributi a tuo carico. Niente altri redditi, oneri o familiari a carico.</p>
+  </section>
+
+  <div slot="spiegazione">
+    <p>Il percorso è sempre lo stesso, e conviene leggerlo nell'ordine in cui il datore di lavoro lo applica.</p>
+    <ol>
+      <li>Dalla RAL si tolgono i contributi a tuo carico. Nel 2026 la quota più diffusa è il 9,19%. Alcune gestioni arrivano al 9,49%, con 0,30 punti in più. Sopra 56.224 € si aggiunge un 1% sulla parte eccedente, perché l'aliquota a carico è sotto il 10%. Il massimale annuo è 122.295 €.</li>
+      <li>Quello che resta è il reddito di lavoro dipendente. In questa stima coincide con il reddito complessivo: è la base dell'IRPEF.</li>
+      <li>L'IRPEF lorda del 2026 usa tre scaglioni. Fino a 28.000 € si paga il 23%. Da 28.000 a 50.000 € il 33%. Oltre, il 43%. Su 50.000 € di imponibile l'imposta lorda è 13.700 €: 6.440 € sui primi 28.000 e 7.260 € sui 22.000 successivi.</li>
+      <li>Dall'imposta si stacca la detrazione per lavoro dipendente. Fino a 15.000 € è 1.955 €. Tra 15.000 e 28.000 € parte da 1.910 € e cresce quando il reddito scende. Tra 28.000 e 50.000 € i 1.910 € si riducono fino a zero. Tra 25.000 e 35.000 € si aggiungono 65 €.</li>
+      <li>Il cuneo strutturale, in vigore dal 2025 e ancora nel 2026, ha due facce. Fino a 20.000 € di reddito arriva una somma non tassata: 7,1% fino a 8.500 € di reddito di lavoro, 5,3% fino a 15.000 €, 4,8% sopra. Tra 20.000 e 32.000 € c'è un'ulteriore detrazione di 1.000 €, che scende fino a zero a 40.000 €. La detrazione non può superare l'imposta rimasta.</li>
+      <li>Il trattamento integrativo, fino a 1.200 €, spetta per intero fino a 15.000 € solo se l'imposta lorda supera la detrazione diminuita di 75 €. Tra 15.000 e 28.000 € spetta soltanto se la detrazione da lavoro è più alta dell'imposta, e solo per quella differenza.</li>
+      <li>Le addizionali regionale e comunale si calcolano sullo stesso reddito, e solo se resta IRPEF da pagare. Sopra 200.000 € di reddito complessivo la legge riduce di 440 € alcune detrazioni del 19% (non le spese sanitarie): qui quelle detrazioni non ci sono, quindi il taglio non entra nel conto.</li>
+    </ol>
+    <p>Con la RAL di esempio, 30.000 € e aliquota 9,19%, i contributi sono 2.757 €. Il reddito è 27.243 €, l'IRPEF lorda 6.265,89 €, la detrazione da lavoro 2.044,29 € e la detrazione del cuneo 1.000 €. In Lombardia, con un comunale dello 0,8%, il netto annuo di questa ipotesi è 23.425,52 €.</p>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { initStipendio } from "../scripts/stipendio";
+  initStipendio();
+</script>

@@ -1,0 +1,81 @@
+---
+import CalculatorShell from "../components/CalculatorShell.astro";
+import { calculatorBySlug } from "../content/catalog";
+import { BOLLO_ESEMPIO, REGIONI_BOLLO, calcolaBollo } from "../lib/bollo";
+import { formatEuro, formatNumber } from "../lib/format";
+
+const meta = calculatorBySlug("bollo-auto");
+const esito = calcolaBollo(BOLLO_ESEMPIO);
+if (!esito.ok) throw new Error(esito.errore);
+const v = esito.valore;
+const regioni = [...REGIONI_BOLLO].sort((a, b) => a.nome.localeCompare(b.nome, "it"));
+const classi = [0, 1, 2, 3, 4, 5, 6];
+---
+
+<CalculatorShell meta={meta}>
+  <form slot="form" class="card" id="calc-bollo">
+    <h2>L'auto</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="kw">Potenza in kW</label>
+        <input id="kw" name="kw" inputmode="decimal" autocomplete="off" value={formatNumber(BOLLO_ESEMPIO.kw, 0)} aria-describedby="kw-hint" />
+        <p class="hint" id="kw-hint">I decimali si arrotondano all'unità superiore.</p>
+      </div>
+      <div class="field">
+        <label for="classe">Classe ambientale</label>
+        <select id="classe" name="classe">
+          {classi.map((classe) => <option value={classe} selected={classe === 6}>Euro {classe}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="regione">Regione o provincia autonoma</label>
+        <select id="regione" name="regione">
+          {regioni.map((regione) => <option value={regione.id} selected={regione.id === "lombardia"}>{regione.nome}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="annoCostruzione">Anno di costruzione</label>
+        <input id="annoCostruzione" name="annoCostruzione" inputmode="numeric" autocomplete="off" value={String(BOLLO_ESEMPIO.annoCostruzione)} />
+        <p class="hint">Se non hai una prova diversa, coincide con l'anno di immatricolazione. Serve per il superbollo.</p>
+      </div>
+      <div class="field">
+        <label for="annoPagamento">Anno del pagamento</label>
+        <input id="annoPagamento" name="annoPagamento" inputmode="numeric" autocomplete="off" value={String(BOLLO_ESEMPIO.annoPagamento)} />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Aggiorna il calcolo</button>
+    </div>
+  </form>
+
+  <section slot="result" class="result">
+    <h2>Quanto paghi</h2>
+    <p id="calc-error" class="error" hidden></p>
+    <p id="live-status" class="sr-only"></p>
+    <p id="out-non-tabellata" class="alert" hidden={!v.tabellata ? undefined : true}>Regione non tabellata: l'importo usa la tariffa erariale di riferimento.</p>
+    <div class="result-hero">
+      <p>Bollo annuo</p>
+      <strong id="out-bollo">{formatEuro(v.bollo)}</strong>
+    </div>
+    <dl class="rows">
+      <div><dt>kW usati nel conto</dt><dd id="out-kw">{formatNumber(v.kw, 0)}</dd></div>
+      <div><dt>Tariffe per kW</dt><dd id="out-tariffe">{formatNumber(v.tariffaBassa, 2)} €/kW fino a 100, {formatNumber(v.tariffaAlta, 2)} €/kW oltre</dd></div>
+      <div><dt>Superbollo</dt><dd id="out-super">{formatEuro(v.superbollo.importo)}</dd></div>
+      <div><dt>Bollo più superbollo</dt><dd id="out-totale">{formatEuro(v.totale)}</dd></div>
+    </dl>
+    <p class="hint" id="out-super-desc">{v.superbollo.descrizione}</p>
+    <p class="hint" id="out-nota">{v.nota}</p>
+  </section>
+
+  <div slot="spiegazione">
+    <p>Il bollo ordinario moltiplica i kW per una tariffa che dipende dalla classe Euro. I primi 100 kW usano la tariffa più bassa; solo la potenza che supera 100 kW paga di più. Un'auto Euro 6 da 85 kW in Lombardia, sulla tariffa erariale, paga 85 × 2,58 €, cioè 219,30 €. Una da 120 kW paga 100 × 2,58 più 20 × 3,87, cioè 335,40 €.</p>
+    <p>In Piemonte la logica cambia: la fascia di potenza (fino a 53 kW, fino a 100, fino a 130, oltre) sceglie la tariffa, e quella tariffa vale per tutta la vettura. Un Euro 6 da 85 kW sta nella fascia 54–100 e paga 2,73 € per kW, quindi 232,05 €.</p>
+    <p>Il superbollo è un'altra imposta, dello Stato. Scatta solo oltre 185 kW: 20 € per ogni kW in più. Un'auto da 250 kW, ancora «giovane», paga 65 × 20 € = 1.300 €. Dopo 5 anni l'importo diventa il 60% (12 €), dopo 10 il 30% (6 €), dopo 15 il 15% (3 €). Dopo 20 anni non è dovuto. Il conteggio degli anni parte dal 1° gennaio dell'anno successivo alla costruzione.</p>
+    <p>Non sono comprese esenzioni locali, per esempio alcune agevolazioni sulle auto elettriche o storiche, né sanzioni per il ritardo. La Provincia di Trento è indicata come non tabellata: il risultato mostra la tariffa erariale e lo dice in chiaro.</p>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { initBollo } from "../scripts/bollo";
+  initBollo();
+</script>

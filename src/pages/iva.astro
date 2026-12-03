@@ -1,0 +1,64 @@
+---
+import CalculatorShell from "../components/CalculatorShell.astro";
+import { calculatorBySlug } from "../content/catalog";
+import { formatEuro } from "../lib/format";
+import { ALIQUOTE_IVA, IVA_ESEMPIO, calcolaIva } from "../lib/iva";
+
+const meta = calculatorBySlug("iva");
+const esito = calcolaIva(IVA_ESEMPIO);
+if (!esito.ok) throw new Error(esito.errore);
+const v = esito.valore;
+---
+
+<CalculatorShell meta={meta}>
+  <form slot="form" class="card" id="calc-iva">
+    <h2>Importo e aliquota</h2>
+    <div class="fields">
+      <fieldset class="radios">
+        <legend>Cosa vuoi fare</legend>
+        <label><input type="radio" name="modalita" value="aggiunta" checked /> Aggiungere l'IVA a un imponibile</label>
+        <label><input type="radio" name="modalita" value="scorporo" /> Scorporare l'IVA da un totale</label>
+      </fieldset>
+      <div class="field">
+        <label for="importo">Importo</label>
+        <input id="importo" name="importo" inputmode="decimal" autocomplete="off" value="100" aria-describedby="importo-hint" />
+        <p class="hint" id="importo-hint">Se aggiungi, è l'imponibile. Se scorpori, è il totale già ivato.</p>
+      </div>
+      <div class="field">
+        <label for="aliquota">Aliquota</label>
+        <select id="aliquota" name="aliquota">
+          {ALIQUOTE_IVA.map((aliquota) => <option value={aliquota} selected={aliquota === 22}>{aliquota}%</option>)}
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Aggiorna il calcolo</button>
+    </div>
+  </form>
+
+  <section slot="result" class="result">
+    <h2>Imponibile, IVA, totale</h2>
+    <p id="calc-error" class="error" hidden></p>
+    <p id="live-status" class="sr-only"></p>
+    <div class="result-hero">
+      <p id="out-modo">IVA aggiunta all'imponibile</p>
+      <strong id="out-iva">{formatEuro(v.iva)}</strong>
+    </div>
+    <dl class="rows">
+      <div><dt>Imponibile</dt><dd id="out-imponibile">{formatEuro(v.imponibile)}</dd></div>
+      <div><dt>IVA</dt><dd id="out-iva-riga">{formatEuro(v.iva)}</dd></div>
+      <div><dt>Totale</dt><dd id="out-totale">{formatEuro(v.totale)}</dd></div>
+    </dl>
+  </section>
+
+  <div slot="spiegazione">
+    <p>Aggiungere è il passaggio della fattura: su 100 € di imponibile al 22% l'IVA è 22 € e il totale è 122 €. Lo stesso imponibile al 10% diventa 110 €, al 5% diventa 105 €, al 4% diventa 104 €.</p>
+    <p>Scorporare fa il cammino inverso, quello dello scontrino. Il totale si divide per 1 più l'aliquota. 122 € al 22% tornano a 100 € di imponibile e 22 € di IVA. 104 € al 4% tornano a 100 €. Se il totale non è tondo, l'imponibile si arrotonda al centesimo e l'IVA è la differenza, così la somma ricostruisce il prezzo pagato. Su 100 € già ivati al 22% l'imponibile è 81,97 € e l'IVA è 18,03 €.</p>
+    <p>Le quattro aliquote sono quelle in vigore: 22% ordinaria, 10% e 4% ridotte, 5% per i casi che la norma indica in modo puntuale. Quale spetti a un bene non lo decide il calcolatore.</p>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { initIva } from "../scripts/iva";
+  initIva();
+</script>

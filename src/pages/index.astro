@@ -1,0 +1,96 @@
+---
+import Base from "../layouts/Base.astro";
+import { ADS_ENABLED, SITE_NAME } from "../../site.config";
+import { CALCULATORS, CATEGORIES, categoryOf } from "../content/catalog";
+import { withBase } from "../lib/paths";
+import { canonicalUrl } from "../lib/seo";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: canonicalUrl("/"),
+      inLanguage: "it-IT",
+      description:
+        "Calcolatori pratici per stipendio, mutuo, bollo, affitto, IMU e risparmio, con le regole italiane del 2026.",
+    },
+    {
+      "@type": "ItemList",
+      itemListElement: CALCULATORS.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.title,
+        url: canonicalUrl(item.href),
+      })),
+    },
+  ],
+};
+---
+
+<Base title="Pronto Conti — Calcolatori pratici per i conti di tutti i giorni" path="/" jsonLd={jsonLd}>
+  <div class="wrap hero">
+    <div>
+      <p class="eyebrow">Nove conti, spiegati con calma</p>
+      <h1>I conti di casa, senza giri di parole.</h1>
+      <p class="lead">
+        Pronto Conti stima stipendio, mutuo, bollo, affitto, IMU e risparmio con le regole italiane del 2026.
+        Apri un calcolo, cambia i numeri, leggi perché esce quella cifra. Nessun account: il conto resta sul tuo telefono.
+      </p>
+      <form class="search" role="search" onsubmit="return false;">
+        <label class="sr-only" for="cerca">Cerca un calcolatore</label>
+        <input id="cerca" type="search" placeholder="Prova con stipendio, bollo, IVA…" autocomplete="off" />
+      </form>
+    </div>
+    <svg viewBox="0 0 360 280" aria-hidden="true">
+      <rect x="28" y="24" width="300" height="230" rx="28" fill="#fffaf3" stroke="#e3d5c2" />
+      <rect x="52" y="48" width="92" height="16" rx="8" fill="#f8e6d6" />
+      <rect x="52" y="84" width="250" height="14" rx="7" fill="#f3eee4" />
+      <rect x="52" y="110" width="210" height="14" rx="7" fill="#f3eee4" />
+      <rect x="52" y="150" width="250" height="72" rx="16" fill="#e5f2e8" />
+      <text x="70" y="192" fill="#21573a" font-family="Georgia, serif" font-size="28">23.425,52 €</text>
+    </svg>
+    <ul class="trust">
+      <li><strong>Regole del 2026</strong> Aliquote e soglie citate accanto al calcolo, non nascoste nel codice.</li>
+      <li><strong>Resta sul dispositivo</strong> I numeri che scrivi non vengono inviati a un server.</li>
+      <li><strong>{ADS_ENABLED ? "Pubblicità dichiarata" : "Niente pubblicità"}</strong> {ADS_ENABLED ? "Gli spazi sono etichettati e partono solo dopo un consenso." : "Nessuno script pubblicitario o di tracciamento è attivo."}</li>
+    </ul>
+  </div>
+
+  <div class="wrap">
+    <div class="nums" aria-label="Alcuni riferimenti del 2026">
+      <div><strong>23 · 33 · 43</strong> Scaglioni IRPEF, in percentuale</div>
+      <div><strong>9,19%</strong> Quota INPS ordinaria a tuo carico</div>
+      <div><strong>21% o 10%</strong> Cedolare secca, libero o concordato</div>
+      <div><strong>0,86%</strong> Aliquota IMU di base, se il comune non ne delibera un'altra</div>
+    </div>
+    <p id="cerca-vuoto" class="disclaimer" hidden>Nessun calcolatore con queste parole. Prova con stipendio, mutuo, bollo o IVA.</p>
+  </div>
+
+  {
+    CATEGORIES.map((category) => (
+      <section class="section" id={category.id} data-category={category.id}>
+        <div class="wrap">
+          <h2>{category.title}</h2>
+          <p>{category.lead}</p>
+          <div class="card-grid">
+            {CALCULATORS.filter((item) => item.category === category.id).map((item) => (
+              <a class="calc-card" href={withBase(item.href)} data-calculator={`${item.title} ${item.keywords} ${categoryOf(item.category).title}`}>
+                <span class="chip">{category.title}</span>
+                <h3>{item.title}</h3>
+                <p>{item.short}</p>
+                <span>Apri il calcolo</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <script>
+    import { initSearch } from "../scripts/search";
+    initSearch();
+  </script>
+</Base>
