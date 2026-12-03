@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import { CALCULATORS } from "../content/catalog";
+import { withBase } from "../lib/paths";
+---
+
+<Base title="Pagina non trovata" description="Questa pagina di Pronto Conti non esiste. Torna ai calcolatori." path="/404/">
+  <article class="wrap page">
+    <p class="eyebrow">Errore 404</p>
+    <h1>Questa pagina non c'è.</h1>
+    <p class="lead">Il conto che cerchi è probabilmente nella lista. Nessun dato è andato perso: non ne conserviamo.</p>
+    <p><a class="btn btn-primary" href={withBase("/")}>Torna alla home</a></p>
+    <div class="card-grid" style="margin-top:1.2rem;">
+      {CALCULATORS.map((item) => (
+        <a class="calc-card" href={withBase(item.href)}>
+          <h3>{item.title}</h3>
+          <p>{item.short}</p>
+          <span>Apri il calcolo</span>
+        </a>
+      ))}
+    </div>
+  </article>
+</Base>

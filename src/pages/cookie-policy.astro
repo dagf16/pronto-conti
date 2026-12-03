@@ -1,0 +1,64 @@
+---
+import Base from "../layouts/Base.astro";
+import { ADS_ENABLED, SITE_NAME } from "../../site.config";
+import { withBase } from "../lib/paths";
+import { canonicalUrl } from "../lib/seo";
+
+const description = "Informativa sui cookie e sugli strumenti locali di Pronto Conti: solo la preferenza di tema, niente tracciamento.";
+const home = canonicalUrl("/");
+---
+
+<Base title="Informativa cookie" description={description} path="/cookie-policy/">
+  <article class="wrap page legal">
+    <p class="eyebrow">Cookie</p>
+    <h1>Informativa sui cookie e strumenti simili</h1>
+    <p>Questa pagina spiega cosa {SITE_NAME} memorizza sul tuo dispositivo quando visiti {home}. Vale insieme all'<a href={withBase("/privacy-policy/")}>informativa privacy</a>.</p>
+
+    <h2>1. Cosa sono cookie e localStorage</h2>
+    <p>I cookie sono piccoli file che un sito può chiedere al browser di conservare e di rispedire alle visite successive. Il localStorage è uno spazio del browser legato al sito: resta sul dispositivo e non viene allegato in automatico a ogni richiesta, a differenza di un cookie HTTP.</p>
+
+    <h2>2. Cosa usiamo adesso</h2>
+    <p>Non impostiamo cookie HTTP. Non usiamo cookie tecnici di sessione, perché non c'è un accesso e non c'è un carrello.</p>
+    <p>L'unico dato scritto da noi è la preferenza di tema, e solo se premi il pulsante chiaro/scuro:</p>
+    <ul>
+      <li>strumento: localStorage del browser;</li>
+      <li>chiave: <code>prontoconti-tema</code>;</li>
+      <li>valori: <code>light</code> oppure <code>dark</code>;</li>
+      <li>scopo: riaprire il sito con il tema scelto, senza un lampo di colore sbagliato;</li>
+      <li>durata: fino a quando non la cancelli o non cambi browser e dispositivo;</li>
+      <li>lettura da parte nostra: nessuna. Il valore non viene inviato al server.</li>
+    </ul>
+    <p>Se non tocchi il pulsante, il sito legge solo la preferenza di sistema (<code>prefers-color-scheme</code>) e non memorizza nulla.</p>
+
+    <h2>3. Perché non c'è un banner</h2>
+    <p>La preferenza di tema è uno strumento tecnico, chiesto da te con un comando. Non è un cookie di profilazione e non richiede il banner di consenso previsto per analytics e pubblicità. Un banner che non serve sarebbe solo un ostacolo.</p>
+
+    <h2>4. Cosa non usiamo</h2>
+    <p>Non ci sono, in questa versione:</p>
+    <ul>
+      <li>cookie o identificatori di analytics;</li>
+      <li>cookie di profilazione o di retargeting;</li>
+      <li>pulsanti social che scaricano contenuti da altri domini;</li>
+      <li>script pubblicitari di terze parti.</li>
+    </ul>
+    <p>
+      {ADS_ENABLED
+        ? "Gli spazi pubblicitari sono accesi solo come riquadri dichiarati. Uno script esterno non parte senza un consenso separato."
+        : "La pubblicità è spenta: il flag interno ADS_ENABLED è false e in pagina non viene stampato nessuno slot."}
+    </p>
+
+    <h2>5. Come cancellare la preferenza</h2>
+    <p>Dal browser, nelle impostazioni del sito, cancella i dati locali di {home}. In alternativa premi di nuovo il pulsante del tema: la chiave viene sovrascritta, non moltiplicata. Cancellare la preferenza non ha effetto sui calcoli, che non sono salvati.</p>
+
+    <h2>6. Se un giorno ci sarà pubblicità</h2>
+    <p>Uno spazio pubblicitario potrà essere attivato solo cambiando la configurazione centrale e, prima di qualsiasi script esterno, raccogliendo un consenso specifico, granulare e revocabile. Fino a quel momento non vengono letti identificatori pubblicitari e questa pagina resta la descrizione fedele del sito.</p>
+    <p>Il consenso, se servirà, sarà chiesto con un'informativa aggiornata: titolare, finalità, durate e partner saranno scritti qui, non in una riga nascosta.</p>
+
+    <h2>7. Log del fornitore di hosting</h2>
+    <p>Il server che consegna le pagine può registrare l'indirizzo IP e i dati tecnici della richiesta. Non sono cookie. Ne parliamo nell'informativa privacy, perché riguardano il fornitore di hosting e non un file lasciato nel browser.</p>
+
+    <h2>8. Aggiornamenti</h2>
+    <p>Questa informativa è aggiornata al 3 dicembre 2026. Se introdurremo un cookie non tecnico, la pagina cambierà prima che quel cookie venga scritto.</p>
+    <p>Domande: <span class="placeholder">[EMAIL DI CONTATTO]</span>, all'attenzione di <span class="placeholder">[NOME E COGNOME O RAGIONE SOCIALE DEL TITOLARE]</span>.</p>
+  </article>
+</Base>

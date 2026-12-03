@@ -1,0 +1,90 @@
+---
+import CalculatorShell from "../components/CalculatorShell.astro";
+import { calculatorBySlug } from "../content/catalog";
+import { formatEuro, formatNumber, formatPercent } from "../lib/format";
+import { TFR_ESEMPIO, calcolaTfr } from "../lib/tfr";
+
+const meta = calculatorBySlug("tfr");
+const esito = calcolaTfr(TFR_ESEMPIO);
+if (!esito.ok) throw new Error(esito.errore);
+const v = esito.valore;
+---
+
+<CalculatorShell meta={meta}>
+  <form slot="form" class="card" id="calc-tfr">
+    <h2>Il rapporto di lavoro</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="retribuzione">Retribuzione annua utile</label>
+        <input id="retribuzione" name="retribuzione" inputmode="decimal" autocomplete="off" value={formatNumber(TFR_ESEMPIO.retribuzione, 0)} aria-describedby="retr-hint" />
+        <p class="hint" id="retr-hint">La retribuzione che entra nel TFR. Spesso è vicina alla RAL, ma premi e voci escluse dal contratto possono cambiarla.</p>
+      </div>
+      <div class="field">
+        <label for="anni">Anni interi di servizio</label>
+        <input id="anni" name="anni" inputmode="numeric" autocomplete="off" value={String(TFR_ESEMPIO.anni)} />
+      </div>
+      <div class="field">
+        <label for="foi">Variazione annua del FOI</label>
+        <input id="foi" name="foi" inputmode="decimal" autocomplete="off" value={formatNumber(TFR_ESEMPIO.foiPercent, 1)} aria-describedby="foi-hint" />
+        <p class="hint" id="foi-hint">Ipotesi modificabile, non una previsione ufficiale. Il coefficiente di legge è 1,5% più il 75% di questa variazione, ripetuta ogni anno.</p>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Aggiorna il calcolo</button>
+    </div>
+  </form>
+
+  <section slot="result" class="result">
+    <h2>Quanto matura</h2>
+    <p id="calc-error" class="error" hidden></p>
+    <p id="live-status" class="sr-only"></p>
+    <div class="result-hero">
+      <p>Fondo a fine periodo, già al netto del 17%</p>
+      <strong id="out-fondo">{formatEuro(v.fondoFinale)}</strong>
+    </div>
+    <dl class="rows">
+      <div><dt>Netto stimato dopo la tassazione separata</dt><dd id="out-netto">{formatEuro(v.nettoStimato)}</dd></div>
+      <div><dt>Accantonamento annuo</dt><dd id="out-accantonamento">{formatEuro(v.accantonamentoAnnuo)}</dd></div>
+      <div><dt>Quota lorda, retribuzione / 13,5</dt><dd id="out-quota">{formatEuro(v.quotaLorda)}</dd></div>
+      <div><dt>Contributo 0,50%</dt><dd id="out-contributo">{formatEuro(v.contributoIvs)}</dd></div>
+      <div><dt>Rivalutazione lorda complessiva</dt><dd id="out-rivalutazione">{formatEuro(v.rivalutazioneLordaTotale)}</dd></div>
+      <div><dt>Imposta sostitutiva 17%</dt><dd id="out-sostitutiva">{formatEuro(v.impostaSostitutivaTotale)}</dd></div>
+      <div><dt>Coefficiente annuo</dt><dd id="out-coefficiente">{formatNumber(v.coefficiente * 100, 3)}%</dd></div>
+      <div><dt>Base della tassazione separata</dt><dd id="out-base">{formatEuro(v.baseSeparata)}</dd></div>
+      <div><dt>Reddito di riferimento</dt><dd id="out-riferimento">{formatEuro(v.redditoRiferimento)}</dd></div>
+      <div><dt>Aliquota media stimata</dt><dd id="out-aliquota">{formatPercent(v.aliquotaMedia * 100, 2)}</dd></div>
+      <div><dt>Imposta separata stimata</dt><dd id="out-separata">{formatEuro(v.impostaSeparata)}</dd></div>
+    </dl>
+    <div class="table-wrap">
+      <table id="tfr-anni">
+        <caption class="sr-only">Accantonamento anno per anno</caption>
+        <thead>
+          <tr><th>Anno</th><th>Accantonamento</th><th>Rivalutazione</th><th>Imposta 17%</th><th>Fondo</th></tr>
+        </thead>
+        <tbody>
+          {v.dettaglio.map((anno) => (
+            <tr>
+              <td>{anno.anno}</td>
+              <td>{formatEuro(anno.accantonamento)}</td>
+              <td>{formatEuro(anno.rivalutazioneLorda)}</td>
+              <td>{formatEuro(anno.impostaSostitutiva)}</td>
+              <td>{formatEuro(anno.fondo)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div slot="spiegazione">
+    <p>Ogni anno la quota di TFR è la retribuzione utile divisa per 13,5. Da quella quota si toglie lo 0,50% della stessa retribuzione, il contributo che finanzia il fondo di garanzia. Su 27.000 € la divisione dà 2.000 € e il contributo è 135 €: in fondo entrano 1.865 €.</p>
+    <p>Dal secondo anno il fondo già messo da parte si rivaluta. Il coefficiente è fisso nella struttura e mobile nel numero: 1,5% più il 75% della variazione FOI. Con un FOI del 2% il coefficiente è il 3%. Sulla rivalutazione positiva si paga subito il 17%. Quella rivalutazione, già tassata, non rientra nella base della tassazione separata.</p>
+    <p>Alla fine si stima l'imposta separata con gli scaglioni IRPEF del 2026. La base è la somma delle quote accantonate. Il reddito di riferimento è quella base divisa per gli anni e moltiplicata per 12. L'IRPEF su quel reddito, divisa per il reddito stesso, è l'aliquota media, che si applica alla base. L'Agenzia può poi ricalcolarla sulla media dei cinque anni precedenti: per questo il netto è una stima, non la liquidazione del datore di lavoro.</p>
+    <p>Il FOI precompilato all'1,5% è un'ipotesi per vedere il meccanismo, non il dato ISTAT di un anno preciso. Cambialo se vuoi provare un'inflazione diversa. Una variazione negativa può ridurre il fondo; in quel caso questa stima non crea un credito del 17%.</p>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { initTfr } from "../scripts/tfr";
+  initTfr();
+</script>

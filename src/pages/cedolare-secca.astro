@@ -1,0 +1,76 @@
+---
+import CalculatorShell from "../components/CalculatorShell.astro";
+import { calculatorBySlug } from "../content/catalog";
+import { CEDOLARE_ESEMPIO, calcolaCedolare } from "../lib/cedolare";
+import { formatEuro, formatNumber, formatPercent } from "../lib/format";
+
+const meta = calculatorBySlug("cedolare-secca");
+const esito = calcolaCedolare(CEDOLARE_ESEMPIO);
+if (!esito.ok || esito.valore.imposta == null || esito.valore.netto == null || esito.valore.aliquota == null) {
+  throw new Error("Esempio cedolare non calcolabile");
+}
+const v = esito.valore;
+---
+
+<CalculatorShell meta={meta}>
+  <form slot="form" class="card" id="calc-cedolare">
+    <h2>Il canone</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="canone">Canone annuo lordo</label>
+        <input id="canone" name="canone" inputmode="decimal" autocomplete="off" value={formatNumber(CEDOLARE_ESEMPIO.canone, 0)} />
+        <p class="hint">La somma dei canoni dell'anno, prima dell'imposta. 800 € al mese per dodici mesi sono 9.600 €.</p>
+      </div>
+      <fieldset class="radios">
+        <legend class="sr-only">Tipo di contratto</legend>
+        <label><input type="radio" name="tipo" value="libero" checked /> Canone libero, 21%</label>
+        <label><input type="radio" name="tipo" value="concordato" /> Canone concordato, 10%</label>
+        <label><input type="radio" name="tipo" value="breve" /> Locazione breve</label>
+      </fieldset>
+      <fieldset class="field" id="blocco-breve" hidden>
+        <legend>Quale immobile è, tra le locazioni brevi</legend>
+        <label for="immobile" class="sr-only">Posizione dell'immobile</label>
+        <select id="immobile" name="immobile">
+          <option value="1">Primo immobile, 21%</option>
+          <option value="2">Secondo immobile, 26%</option>
+          <option value="3">Più di due immobili</option>
+        </select>
+      </fieldset>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Aggiorna il calcolo</button>
+    </div>
+  </form>
+
+  <section slot="result" class="result">
+    <h2>L'imposta</h2>
+    <p id="calc-error" class="error" hidden></p>
+    <p id="live-status" class="sr-only"></p>
+    <div id="avviso-impresa" class="alert" hidden>
+      <strong>Dal 2026, oltre due immobili, l'attività si presume d'impresa.</strong>
+      <p>Se i contratti brevi riguardano più di due immobili, la cedolare secca non è il regime di questo reddito. Servono le regole del reddito d'impresa, che questo calcolo non copre. Non mostriamo un'imposta per non farla sembrare dovuta.</p>
+    </div>
+    <div id="risultati-imposta">
+      <div class="result-hero">
+        <p id="out-etichetta">{v.etichetta}</p>
+        <strong id="out-imposta">{formatEuro(v.imposta)}</strong>
+      </div>
+      <dl class="rows">
+        <div><dt>Aliquota</dt><dd id="out-aliquota">{formatPercent(v.aliquota * 100, 0)}</dd></div>
+        <div><dt>Canone al netto della cedolare</dt><dd id="out-netto">{formatEuro(v.netto)}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div slot="spiegazione">
+    <p>La cedolare secca è un'imposta sostitutiva sul canone di locazione. Si calcola sul canone annuo lordo: non si tolgono spese di condominio, manutenzione o interessi. In cambio, su quel contratto non si pagano IRPEF, addizionali, imposta di registro e bollo.</p>
+    <p>L'aliquota ordinaria è il 21%. Per i contratti a canone concordato, alle condizioni di legge, l'aliquota scende al 10%. Su 9.600 € di canone libero l'imposta è 2.016 €; con il concordato è 960 €.</p>
+    <p>Nelle locazioni brevi il 21% resta su un solo immobile, quello scelto come primo. Sul secondo si applica il 26%. Su 10.000 € di canone sono 2.100 € oppure 2.600 €.</p>
+    <p>Dal 2026 il confine è netto: se gli immobili locati in forma breve sono più di due, l'attività si presume svolta in forma di impresa. In quel caso la cedolare non è lo strumento giusto e il calcolatore si ferma, con un avviso, invece di produrre una cifra rassicurante e sbagliata.</p>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { initCedolare } from "../scripts/cedolare";
+  initCedolare();
+</script>

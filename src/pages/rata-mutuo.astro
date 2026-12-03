@@ -1,0 +1,93 @@
+---
+import CalculatorShell from "../components/CalculatorShell.astro";
+import { calculatorBySlug } from "../content/catalog";
+import { formatEuro, formatNumber, formatPercent } from "../lib/format";
+import { MUTUO_ESEMPIO, calcolaMutuo } from "../lib/mutuo";
+
+const meta = calculatorBySlug("rata-mutuo");
+const esito = calcolaMutuo(MUTUO_ESEMPIO);
+if (!esito.ok) throw new Error(esito.errore);
+const v = esito.valore;
+---
+
+<CalculatorShell meta={meta}>
+  <form slot="form" class="card" id="calc-mutuo">
+    <h2>Il mutuo</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="capitale">Importo da rimborsare</label>
+        <input id="capitale" name="capitale" inputmode="decimal" autocomplete="off" value={formatNumber(MUTUO_ESEMPIO.capitale, 0)} />
+      </div>
+      <div class="field">
+        <label for="tan">TAN</label>
+        <input id="tan" name="tan" inputmode="decimal" autocomplete="off" value={formatNumber(MUTUO_ESEMPIO.tanPercent, 2)} aria-describedby="tan-hint" />
+        <p class="hint" id="tan-hint">Tasso annuo nominale. La rata usa questo tasso diviso 12. Non include spese né assicurazione.</p>
+      </div>
+      <div class="field">
+        <label for="anni">Durata in anni</label>
+        <input id="anni" name="anni" inputmode="numeric" autocomplete="off" value={String(MUTUO_ESEMPIO.anni)} />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Aggiorna il calcolo</button>
+    </div>
+  </form>
+
+  <section slot="result" class="result">
+    <h2>La rata</h2>
+    <p id="calc-error" class="error" hidden></p>
+    <p id="live-status" class="sr-only"></p>
+    <div class="result-hero">
+      <p>Rata mensile</p>
+      <strong id="out-rata">{formatEuro(v.rata)}</strong>
+    </div>
+    <dl class="rows">
+      <div><dt>Interessi totali</dt><dd id="out-interessi">{formatEuro(v.interessiTotali)}</dd></div>
+      <div><dt>Costo totale, capitale più interessi</dt><dd id="out-totale">{formatEuro(v.costoTotale)}</dd></div>
+      <div><dt>Numero di rate</dt><dd id="out-rate">{formatNumber(v.numeroRate, 0)}</dd></div>
+      <div><dt>Tasso usato</dt><dd id="out-tasso">{formatPercent(v.tanPercent, 2)} all'anno, {formatPercent(v.tassoMensile * 100, 3)} al mese</dd></div>
+    </dl>
+    <h3>Piano di ammortamento</h3>
+    <div id="piano">
+      {v.anniPiano.map((anno) => (
+        <details class="year" open={anno.anno === 1}>
+          <summary>
+            Anno {anno.anno}
+            <span>Interessi {formatEuro(anno.interessi)} · Capitale {formatEuro(anno.capitale)} · Residuo {formatEuro(anno.residuo)}</span>
+          </summary>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">Rate dell'anno {anno.anno}</caption>
+              <thead>
+                <tr><th>Mese</th><th>Rata</th><th>Interessi</th><th>Capitale</th><th>Residuo</th></tr>
+              </thead>
+              <tbody>
+                {anno.mesi.map((mese) => (
+                  <tr>
+                    <td>{mese.numero}</td>
+                    <td>{formatEuro(mese.rata)}</td>
+                    <td>{formatEuro(mese.interessi)}</td>
+                    <td>{formatEuro(mese.capitale)}</td>
+                    <td>{formatEuro(mese.residuo)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <div slot="spiegazione">
+    <p>La rata alla francese è una rata costante. Ogni mese la banca calcola gli interessi sul debito ancora aperto, e il resto della rata abbassa il capitale. Per questo i primi anni sembrano «tutti interessi»: il debito è ancora grande.</p>
+    <p>La formula della rata, con tasso mensile <em>i</em> uguale al TAN diviso 12 e <em>n</em> rate, è capitale × i / (1 − (1 + i)<sup>−n</sup>). Se il TAN è zero, la rata è semplicemente il capitale diviso per il numero di mesi.</p>
+    <p>Con 150.000 €, TAN 3% e 25 anni ci sono 300 rate. Il tasso del mese è 0,25%. L'ultima rata può scostarsi di qualche centesimo, perché chiude il residuo arrotondato. Interessi totali e costo totale sono la somma delle rate del piano, non un secondo arrotondamento staccato.</p>
+    <p>Manca tutto ciò che sta fuori dal TAN: istruttoria, perizia, imposta sostitutiva, polizza. Quei costi alzano il TAEG e non compaiono qui di proposito, così la rata non si confonde con il costo vero del finanziamento.</p>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { initMutuo } from "../scripts/mutuo";
+  initMutuo();
+</script>

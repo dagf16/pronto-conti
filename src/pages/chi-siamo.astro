@@ -1,0 +1,43 @@
+---
+import Base from "../layouts/Base.astro";
+import { CALCULATORS } from "../content/catalog";
+import { SITE_NAME } from "../../site.config";
+import { withBase } from "../lib/paths";
+
+const description = "Chi realizza Pronto Conti, da quali fonti pubbliche arrivano i numeri e perché i risultati restano stime.";
+---
+
+<Base title="Chi siamo" description={description} path="/chi-siamo/">
+  <article class="wrap page legal">
+    <p class="eyebrow">{SITE_NAME}</p>
+    <h1>Una guida pratica, non uno sportello.</h1>
+    <p>{SITE_NAME} è un sito indipendente di calcolatori per i conti di tutti i giorni: stipendio, mutuo, bollo, affitto, TFR, IVA, consumi, IMU e interesse composto. Non è un CAF, non è uno studio commerciale e non ha incarichi dell'Agenzia delle Entrate, dell'INPS o di un ministero.</p>
+
+    <h2>Come sono fatti i conti</h2>
+    <p>Ogni calcolatore ha un motore scritto in modo verificabile e una pagina che spiega i passaggi in italiano ordinario. Le aliquote, le soglie e i moltiplicatori sono quelli delle fonti pubbliche indicate in fondo a ciascuna scheda, con riferimento al 2026 quando la regola è di quell'anno.</p>
+    <p>Il calcolo gira nel browser. La retribuzione che scrivi per curiosità non viaggia verso di noi. Non c'è un archivio di stipendi e non c'è un accesso da creare.</p>
+
+    <h2>Cosa non facciamo</h2>
+    <p>Non sostituiamo la busta paga, la visura, il piano della banca o il modello dichiarativo. Non applichiamo detrazioni per familiari, agevolazioni locali sulle auto elettriche, oneri del 19% o regimi d'impresa: quando una regola esce dal perimetro, la pagina lo dice invece di riempire il buco con un numero.</p>
+    <p>I prezzi di benzina, diesel, GPL ed energia sono esempi da correggere. La variazione FOI del TFR è un'ipotesi, perché l'indice vero lo pubblica l'ISTAT anno per anno. L'addizionale comunale e l'aliquota IMU del tuo comune vanno inserite da te: sono migliaia e non le indoviniamo.</p>
+
+    <h2>Fonti</h2>
+    <p>Le regole arrivano da testi e amministrazioni pubbliche: il TUIR e le leggi di bilancio, l'Agenzia delle Entrate, l'INPS, il Dipartimento delle Finanze per le addizionali regionali, l'ISTAT per l'indice dei prezzi usato dal TFR, il codice civile per la quota di trattamento di fine rapporto. In ogni calcolatore l'elenco è ripetuto vicino al risultato, con il link quando la pagina istituzionale è stabile.</p>
+    <p>Un testo di legge può essere modificato. La data di redazione di queste pagine è il 3 dicembre 2026. Se una soglia cambia, va aggiornato il motore, non «interpretato» al momento.</p>
+
+    <h2>Avvertenza</h2>
+    <p>I risultati sono stime indicative, calcolate a scopo informativo. Non sono una consulenza fiscale, legale o finanziaria e non creano un rapporto professionale. Decisioni su dichiarazione, mutuo, locazione o investimento vanno verificate con un professionista abilitato o con l'ente competente, sui tuoi documenti e non su un esempio.</p>
+    <p>{SITE_NAME} non risponde di scelte prese solo in base a queste pagine. La responsabilità di chi pubblica il sito, quando i segnaposto saranno compilati, è indicata nell'<a href={withBase("/privacy-policy/")}>informativa privacy</a>.</p>
+
+    <h2>I nove calcoli</h2>
+    <ul>
+      {CALCULATORS.map((item) => (
+        <li><a href={withBase(item.href)}>{item.title}</a> — {item.short}</li>
+      ))}
+    </ul>
+
+    <h2>Contatto</h2>
+    <p>Per segnalare un errore di formula o un dubbio sulla privacy: <span class="placeholder">[EMAIL DI CONTATTO]</span>. Titolare: <span class="placeholder">[NOME E COGNOME O RAGIONE SOCIALE DEL TITOLARE]</span>.</p>
+    <p>Nessuna pubblicità è attiva. Se un giorno ci saranno spazi pubblicitari, saranno dichiarati e partiranno solo dopo un consenso. Fino ad allora il sito non carica script di misurazione o di inserzionisti.</p>
+  </article>
+</Base>

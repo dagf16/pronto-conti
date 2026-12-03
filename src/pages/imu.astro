@@ -1,0 +1,90 @@
+---
+import CalculatorShell from "../components/CalculatorShell.astro";
+import { calculatorBySlug } from "../content/catalog";
+import { formatEuro, formatNumber } from "../lib/format";
+import { CATEGORIE_IMU, IMU_ESEMPIO, calcolaImu } from "../lib/imu";
+
+const meta = calculatorBySlug("imu");
+const esito = calcolaImu(IMU_ESEMPIO);
+if (!esito.ok) throw new Error(esito.errore);
+const v = esito.valore;
+const gruppi = [...new Set(CATEGORIE_IMU.map((categoria) => categoria.gruppo))];
+---
+
+<CalculatorShell meta={meta}>
+  <form slot="form" class="card" id="calc-imu">
+    <h2>L'immobile</h2>
+    <div class="fields">
+      <div class="field">
+        <label for="rendita">Rendita catastale non rivalutata</label>
+        <input id="rendita" name="rendita" inputmode="decimal" autocomplete="off" value={formatNumber(IMU_ESEMPIO.rendita, 0)} />
+        <p class="hint">Il numero sulla visura, prima del 5% e prima del moltiplicatore.</p>
+      </div>
+      <div class="field">
+        <label for="categoria">Categoria</label>
+        <select id="categoria" name="categoria">
+          {gruppi.map((gruppo) => (
+            <optgroup label={gruppo}>
+              {CATEGORIE_IMU.filter((categoria) => categoria.gruppo === gruppo).map((categoria) => (
+                <option value={categoria.id} selected={categoria.id === IMU_ESEMPIO.categoriaId}>{categoria.etichetta}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <div class="check">
+        <input id="primaCasa" name="primaCasa" type="checkbox" />
+        <label for="primaCasa">È abitazione principale. Esente, salvo A/1, A/8 e A/9.</label>
+      </div>
+      <div class="field">
+        <label for="aliquota">Aliquota in percentuale</label>
+        <input id="aliquota" name="aliquota" inputmode="decimal" autocomplete="off" value={formatNumber(IMU_ESEMPIO.aliquota, 2)} aria-describedby="aliquota-hint" />
+        <p class="hint" id="aliquota-hint">Base di legge 0,86% per gli altri fabbricati e 0,50% per la prima casa di lusso. Il comune può deliberare un valore diverso: scrivi quello.</p>
+      </div>
+      <div class="field">
+        <label for="mesi">Mesi di possesso</label>
+        <input id="mesi" name="mesi" inputmode="numeric" autocomplete="off" value="12" />
+      </div>
+      <div class="field">
+        <label for="quota">Quota di possesso, in percentuale</label>
+        <input id="quota" name="quota" inputmode="decimal" autocomplete="off" value="100" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Aggiorna il calcolo</button>
+    </div>
+  </form>
+
+  <section slot="result" class="result">
+    <h2>L'imposta</h2>
+    <p id="calc-error" class="error" hidden></p>
+    <p id="live-status" class="sr-only"></p>
+    <div class="result-hero">
+      <p>IMU dovuta</p>
+      <strong id="out-imposta">{formatEuro(v.imposta)}</strong>
+    </div>
+    <p class="hint" id="out-motivo">{v.motivo}</p>
+    <dl class="rows">
+      <div><dt>Categoria</dt><dd id="out-categoria">{v.categoria}</dd></div>
+      <div><dt>Moltiplicatore</dt><dd id="out-moltiplicatore">{formatNumber(v.moltiplicatore, 0)}</dd></div>
+      <div><dt>Rendita rivalutata del 5%</dt><dd id="out-rendita">{formatEuro(v.renditaRivalutata)}</dd></div>
+      <div><dt>Base imponibile</dt><dd id="out-base">{formatEuro(v.base)}</dd></div>
+      <div><dt>Imposta prima della detrazione</dt><dd id="out-lorda">{formatEuro(v.impostaLorda)}</dd></div>
+      <div><dt>Detrazione</dt><dd id="out-detrazione">{formatEuro(v.detrazione)}</dd></div>
+      <div id="riga-stato" hidden><dt>Di cui quota Stato, 0,76%</dt><dd id="out-stato">0,00 €</dd></div>
+      <div id="riga-comune" hidden><dt>Di cui quota comune, sul lordo</dt><dd id="out-comune">0,00 €</dd></div>
+    </dl>
+  </section>
+
+  <div slot="spiegazione">
+    <p>La base IMU è la rendita catastale moltiplicata per 1,05 e poi per il moltiplicatore della categoria. Una rendita di 100 € in A/2 diventa 100 × 1,05 × 160 = 16.800 €. Con l'aliquota base dello 0,86%, per 12 mesi e il 100% di possesso, l'imposta è 144,48 €. La rendita di esempio, 600 € in A/2, dà una base di 100.800 € e un'IMU di 866,88 €.</p>
+    <p>I moltiplicatori di legge sono 160 per il gruppo A diverso da A/10 e per C/2, C/6 e C/7; 140 per il gruppo B e per C/3, C/4 e C/5; 80 per A/10 e D/5; 65 per il resto del gruppo D; 55 per i negozi C/1.</p>
+    <p>L'abitazione principale è esente se non è A/1, A/8 o A/9. Per quelle tre categorie di lusso l'aliquota base è lo 0,50% e spetta una detrazione di 200 €, ridotta con i mesi e con la quota. Una rendita di 1.000 € in A/1, per l'intero anno, produce 840 € di imposta e 640 € dopo la detrazione. Con sei mesi e il 50% di quota l'imposta lorda è 210 €, la detrazione 50 € e l'IMU 160 €.</p>
+    <p>Per i fabbricati del gruppo D una quota dello 0,76% della base è riservata allo Stato. Il risultato la separa dal resto quando la categoria è del gruppo D. L'aliquota che inserisci resta quella totale, comunale più eventuale quota erariale.</p>
+  </div>
+</CalculatorShell>
+
+<script>
+  import { initImu } from "../scripts/imu";
+  initImu();
+</script>

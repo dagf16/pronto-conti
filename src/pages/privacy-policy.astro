@@ -1,0 +1,77 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE_NAME, SITE_UPDATED } from "../../site.config";
+import { canonicalUrl } from "../lib/seo";
+
+const title = "Informativa privacy";
+const description = "Informativa sul trattamento dei dati personali di Pronto Conti, ai sensi del Regolamento (UE) 2016/679.";
+const home = canonicalUrl("/");
+const privacyUrl = canonicalUrl("/privacy-policy/");
+---
+
+<Base title={title} description={description} path="/privacy-policy/">
+  <article class="wrap page legal">
+    <p class="eyebrow">Privacy</p>
+    <h1>Informativa sul trattamento dei dati personali</h1>
+    <p>Ultimo aggiornamento: 3 dicembre 2026. Questa informativa descrive come {SITE_NAME} ({home}) tratta i dati personali, ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679 (GDPR) e della normativa italiana di adeguamento.</p>
+
+    <h2>1. Titolare del trattamento</h2>
+    <p>Il titolare del trattamento è <span class="placeholder">[NOME E COGNOME O RAGIONE SOCIALE DEL TITOLARE]</span>, con sede in <span class="placeholder">[INDIRIZZO COMPLETO DEL TITOLARE]</span>.</p>
+    <p>Partita IVA: <span class="placeholder">[PARTITA IVA, SE PRESENTE]</span>. Codice fiscale: <span class="placeholder">[CODICE FISCALE, SE PRESENTE]</span>.</p>
+    <p>Per esercitare i diritti o fare una domanda sulla privacy si scrive a <span class="placeholder">[EMAIL DI CONTATTO]</span>.</p>
+
+    <h2>2. Di cosa si occupa il sito</h2>
+    <p>{SITE_NAME} pubblica calcolatori informativi. I calcoli vengono eseguiti nel browser, sulla pagina che hai aperto. Non creiamo un account e non chiediamo nome, codice fiscale o documenti.</p>
+
+    <h2>3. Dati che inserisci nei calcolatori</h2>
+    <p>Retribuzione, rendita, targa no, potenza dell'auto, canone e gli altri numeri restano nella pagina. Non li trasmettiamo a un server di {SITE_NAME} e non li salviamo in un database: il sito non ne ha uno. Quando chiudi o ricarichi la pagina, quei valori non sono conservati da noi.</p>
+    <p>Se in un campo scrivi un dato che identifica una persona, quel dato è trattato solo in locale, sul tuo dispositivo, per mostrarti il risultato. La base del funzionamento è l'esecuzione del servizio che hai chiesto aprendo il calcolatore (articolo 6, paragrafo 1, lettera b, GDPR, limitatamente a quanto avviene sul tuo dispositivo) e il nostro interesse a offrire uno strumento che non raccolga dati inutili (articolo 6, paragrafo 1, lettera f).</p>
+
+    <h2>4. Preferenza di tema</h2>
+    <p>Se usi il pulsante chiaro/scuro, il browser salva la scelta nello spazio locale della pagina, con la chiave <code>prontoconti-tema</code> e il valore <code>light</code> oppure <code>dark</code>. Non è un cookie HTTP e non esce dal dispositivo. Serve solo a riaprire il sito con il tema che hai scelto. Se non tocchi il pulsante, il sito segue la preferenza del sistema e non scrive nulla.</p>
+    <p>Base giuridica: il tuo consenso implicito nell'uso del comando, e la necessità di ricordare una preferenza strettamente tecnica (articolo 6, paragrafo 1, lettera a, e articolo 122 del Codice privacy per gli strumenti tecnici).</p>
+
+    <h2>5. Dati di navigazione e log dell'hosting</h2>
+    <p>Il sito è pensato per essere pubblicato come pagine statiche su Cloudflare Pages. Il fornitore di hosting può trattare, in qualità di responsabile, dati tecnici di connessione necessari a erogare le pagine: indirizzo IP, data e ora, URL richiesto, esito della risposta, user agent. Sono i log ordinari di una richiesta HTTP.</p>
+    <p>Base giuridica: interesse legittimo alla sicurezza e al funzionamento del sito (articolo 6, paragrafo 1, lettera f, GDPR). {SITE_NAME} non usa questi log per profilarti e non li incrocia con i numeri dei calcolatori, che comunque non riceve.</p>
+
+    <h2>6. Cookie, analisi e pubblicità</h2>
+    <p>Non installiamo cookie di profilazione, pixel, strumenti di analytics o script di reti pubblicitarie. Il flag interno che governa gli spazi pubblicitari è spento. Se in futuro verranno accesi, saranno etichettati come pubblicità e uno script esterno potrà partire solo dopo un consenso specifico. In quel caso questa informativa e l'informativa cookie saranno aggiornate prima dell'attivazione.</p>
+
+    <h2>7. Destinatari</h2>
+    <p>I dati di log descritti sopra possono essere trattati dal fornitore di hosting (Cloudflare, Inc. e le società del gruppo che erogano Cloudflare Pages), nominato responsabile del trattamento per quel servizio. Non vendiamo dati e non li comunichiamo a inserzionisti.</p>
+    <p>Potranno accedervi, nei limiti di legge, autorità pubbliche che ne facciano richiesta valida.</p>
+
+    <h2>8. Trasferimenti fuori dallo Spazio economico europeo</h2>
+    <p>Il fornitore di hosting può trattare dati tecnici anche in Paesi extra SEE, in particolare negli Stati Uniti. In quel caso il trasferimento si appoggia alle clausole contrattuali tipo della Commissione europea e alle garanzie previste dal capo V del GDPR. Puoi chiedere una copia delle garanzie all'indirizzo del titolare, quando sarà stato compilato il segnaposto.</p>
+
+    <h2>9. Conservazione</h2>
+    <p>I numeri digitati nei calcolatori non sono conservati da noi. La preferenza di tema resta nel browser finché non la cancelli. I log del fornitore di hosting sono tenuti per il tempo previsto dal suo contratto e dalle esigenze di sicurezza, di regola per un periodo limitato e non oltre quanto serve a diagnosticare abusi o guasti.</p>
+
+    <h2>10. Natura del conferimento</h2>
+    <p>Non sei obbligato a usare il sito. I campi dei calcolatori sono facoltativi e hanno valori di esempio. Non c'è conseguenza se li lasci vuoti, oltre al fatto che il risultato non si aggiorna.</p>
+
+    <h2>11. Diritti</h2>
+    <p>Puoi chiedere al titolare, nei casi previsti dagli articoli 15-22 del GDPR:</p>
+    <ul>
+      <li>l'accesso ai dati e una copia delle informazioni che ti riguardano;</li>
+      <li>la rettifica dei dati inesatti;</li>
+      <li>la cancellazione, quando ne ricorrono i presupposti;</li>
+      <li>la limitazione del trattamento;</li>
+      <li>la portabilità dei dati che ci hai fornito, se il trattamento è automatizzato e si basa su contratto o consenso;</li>
+      <li>l'opposizione al trattamento fondato sull'interesse legittimo;</li>
+      <li>la revoca del consenso, senza pregiudicare la liceità del trattamento fatto prima della revoca.</li>
+    </ul>
+    <p>La richiesta si invia a <span class="placeholder">[EMAIL DI CONTATTO]</span>. Risponderemo entro un mese, salvo proroga motivata di due mesi nei casi complessi.</p>
+    <p>Per la preferenza di tema non serve scriverci: si cancella dalle impostazioni del browser, svuotando i dati del sito, oppure si cambia di nuovo con il pulsante.</p>
+
+    <h2>12. Reclamo</h2>
+    <p>Hai diritto a proporre reclamo al Garante per la protezione dei dati personali, Piazza Venezia 11, 00187 Roma, <a href="https://www.garanteprivacy.it/">garanteprivacy.it</a>. Puoi anche rivolgerti all'autorità del Paese UE in cui vivi o lavori.</p>
+
+    <h2>13. Minori</h2>
+    <p>Il sito non è rivolto a minori di 14 anni e non chiede dati di minori. I calcolatori parlano di stipendi, imposte e mutui: sono pensati per adulti.</p>
+
+    <h2>14. Modifiche</h2>
+    <p>Se cambiano i trattamenti, aggiorniamo questa pagina e la data in cima. La versione che conta è quella pubblicata su {privacyUrl}. Riferimento interno di redazione: {SITE_UPDATED}.</p>
+  </article>
+</Base>
